@@ -581,10 +581,11 @@ void retrieveInstalledLauncherInfo(consoleInfo& info) {
 
 	// I own and know of many people with retail and dev prototypes
 	// These can normally be identified by having the region set to ALL (0x41)
-	info.isRetail = (region != 0x41 && region != 0xFF) && !consoleIdAndCid.isNonRetail;
+	info.isDebugConsole = consoleIdAndCid.isNonRetail;
+	info.isDebugRegion = (region == 0x41 || region == 0xFF || region == 0);
 
 	//check for unlaunch and region
-	if (info.isRetail && launcher_tid_str.size() != 0) {
+	if (launcher_tid_str.size() != 0) {
 		parseLauncherInfo(launcher_tid_str, info);
 	} else {
 		// HWINFO_S may not always exist (PRE_IMPORT). Fill in defaults if that happens.
@@ -592,7 +593,7 @@ void retrieveInstalledLauncherInfo(consoleInfo& info) {
 	}
 
 	if (auto tmdSize = getFileSizePath(hnaaTmdPath.data()); tmdSize > 520) {
-		info.ModdedHNAAtmdFound = true;
+		info.hasModdedHNAAtmd = true;
 	}
 }
 
@@ -618,7 +619,7 @@ void uninstall(consoleInfo& info, bool noBackup) {
 		info.tmdInvalid = false;
 		info.tmdPatched = false;
 		info.tmdGood = true;
-		info.ModdedHNAAtmdFound = !unsafeUninstall;
+		info.hasModdedHNAAtmd = !unsafeUninstall;
 		fatTouched = true;
 	}
 	else
@@ -663,7 +664,7 @@ void install(consoleInfo& info) {
 		messageBox("Install successful!\n");
 		info.tmdGood = false;
 		info.tmdPatched = true;
-		info.ModdedHNAAtmdFound = true;
+		info.hasModdedHNAAtmd = true;
 		fatTouched = true;
 	}
 	else
@@ -821,7 +822,6 @@ int main(int argc, char **argv)
 	setup();
 	checkStage2Supported();
 	setupNitrofs();
-
 	loadAstronaut();
 
 	try {
@@ -873,14 +873,10 @@ int main(int argc, char **argv)
 		printf("Synchronizing FAT tables...\n");
 		nandio_synchronize_fats();
 	}
-
 	clearScreen(&bottomScreen);
-
 	fifoSendValue32(FIFO_USER_02, 0x54495845); // 'EXIT'
-
 	while (arm7Exiting)
 		swiWaitForVBlank();
-
 	return 0;
 }
 

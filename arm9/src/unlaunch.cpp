@@ -93,7 +93,7 @@ static bool restoreMainTmd(const consoleInfo& info, bool removeHNAABackup)
 		// and it wasn't patched with the new method
 		// Install the hnaa backup if not found and then truncate the tmd to 520b
 		// before restoring it
-		if(!info.ModdedHNAAtmdFound && !removeHNAABackup)
+		if(!info.hasModdedHNAAtmd && !removeHNAABackup)
 		{
 			auto choiceString = [&]{
 				if(installerVersion != INVALID)
@@ -145,7 +145,7 @@ static bool restoreMainTmd(const consoleInfo& info, bool removeHNAABackup)
 			return false;
 		}
 	}
-	if(removeHNAABackup && info.ModdedHNAAtmdFound)
+	if(removeHNAABackup && info.hasModdedHNAAtmd)
 	{
 		return removeHnaaLauncher();
 	}
@@ -198,7 +198,7 @@ static bool restoreProtoTmd(const char* path)
 bool uninstallAstronaut(const consoleInfo& info, bool removeHNAABackup)
 {
 	// TODO: handle retailLauncherTmdPresentAndToBePatched = false on retail consoles
-	if (info.isRetail) {
+	if (info.isDebugRegion) {
 		if(!toggleFileReadOnly(info.launcherTmdPath.data(), false))
 		{
 			messageBox(std::format("\x1B[31mError:\x1B[33m Failed to make {} writable\n", info.launcherTmdPath).data());
@@ -238,7 +238,9 @@ static bool writeAstronautTmd(const char* path)
 	if (!targetTmd)
 	{
 		messageBox("\x1B[31mError:\x1B[33m Failed to open target astronaut tmd\n");
+		messageBox(path);
 		return false;
+
 	}
 
 	if(!writeToFile(targetTmd, astronautBuffer, astronautSize + 520))
@@ -314,7 +316,7 @@ static bool installAstronautRetailConsole(const consoleInfo& info)
 	return true;
 }
 
-static bool installAstronautProtoConsole(void)
+static bool installAstronautProtoConsole(const consoleInfo& info)
 {
 	if(choiceBox("Your DSi has a non-standard\nregion.\n"
 				"\x1B[31mInstalling astronaut may be\n"
@@ -335,18 +337,20 @@ static bool installAstronautProtoConsole(void)
 		messageBox("\x1B[31mError:\x1B[33m Can't remove launcher tmd write protect\n");
 		return false;
 	}
+	
 	bool hnaaBackupExists = fileExists(hnaaBackupTmdPath);
 	// Back up the TMD since we'll be writing to it directly.
 	if (!hnaaBackupExists)
 	{
 		rename(hnaaTmdPath, hnaaBackupTmdPath);
 		// Mark backup tmd as readonly, just to be sure
-		toggleFileReadOnly("nand:/title/00030017/484e4141/content/title.tmd.bak", true);
+		toggleFileReadOnly(hnaaBackupTmdPath, true);
 	}
+	
 
 	if(!writeAstronautTmd(hnaaTmdPath))
 	{
-		copyFile("nand:/title/00030017/484e4141/content/title.tmd.bak", hnaaTmdPath);
+		copyFile(hnaaBackupTmdPath, hnaaTmdPath);
 		return false;
 	}
 
@@ -451,13 +455,15 @@ bool installAstronaut(const consoleInfo& info)
 		return false;
 
 	if (installerVersion == ASTRONAUT_NIGHTLY)
-		annoyer();
+		annoyer("\x1B[33m You're about to install an\nunverified stage 2 mod. Please\nbe careful. Have an unbricking\nmethod like GCDBOOT on hand.\n");
 
-	// Treat protos differently
-	if (!info.isRetail)
-	{
-		return installAstronautProtoConsole();
-	}
+	if (info.isDebugConsole || info.isDebugRegion) 
+		annoyer("\x1B[33m Installing astronaut on a non\nretail console hasn't been \ntested. Please be careful. \nHave an unbrickingmethod like GCDBOOT on hand.\n");
+	
+		// Treat protos differently
+	if (info.isDebugRegion)
+		return installAstronautProtoConsole(info);
+	
 	// Do things normally for production units
 	return installAstronautRetailConsole(info);
 }

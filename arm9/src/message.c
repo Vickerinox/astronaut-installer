@@ -63,9 +63,9 @@ void printProgessBar(const char* msg, int progress, int total) {
 	printf("\x1b[31D\x1b[92m%s\x1b[97m", buf);
 }
 
-void annoyer() {
+void annoyer(const char* msg) {
 	consoleClear();
-	printf("You're about to install an\nunverified stage 2 mod. Please\nbe careful. Have an unbricking\nmethod like GCDBOOT on hand.\n");
+	printf(msg);
 	printf("Press this button combo to continue:\n");
 
 	
