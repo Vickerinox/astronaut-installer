@@ -598,6 +598,8 @@ void retrieveInstalledLauncherInfo(consoleInfo& info) {
 }
 
 void uninstall(consoleInfo& info, bool noBackup) {
+	if(noBackup) annoyer("Uninstalling Astronaut without a backup is potentially unsafe.");
+	else if(info.isDebugConsole || info.isDebugRegion) annoyer("Uninstalling Astronaut on a non-retail console is potentially unsafe.");
 	if(info.isStockTmd())
 	{
 		return;

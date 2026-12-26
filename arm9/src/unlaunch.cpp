@@ -138,11 +138,16 @@ static bool restoreMainTmd(const consoleInfo& info, bool removeHNAABackup)
 
 	// the tmd still doesn't match, write a known good one
 	if(digest != info.recoveryTmdDataSha) {
-		fseek(launcherTmd, 0, SEEK_SET);
-		auto written = fwrite(info.recoveryTmdData.data(), info.recoveryTmdData.size(), 1, launcherTmd);
-		if(written != 1) {
-			messageBox("\x1B[31mError:\x1B[33m Failed to remove stage2 mod\n");
-			return false;
+		if(info.isDebugConsole || info.isDebugRegion) {
+
+			messageBox("\x1B[33mWarning:\x1B[37m The restored TMD could not be verified due to this \nbeing a non-retail console.\n");
+		} else {
+			fseek(launcherTmd, 0, SEEK_SET);
+			auto written = fwrite(info.recoveryTmdData.data(), info.recoveryTmdData.size(), 1, launcherTmd);
+			if(written != 1) {
+				messageBox("\x1B[31mError:\x1B[33m Failed to remove stage2 mod\n");
+				return false;
+			}
 		}
 	}
 	if(removeHNAABackup && info.hasModdedHNAAtmd)
@@ -198,7 +203,7 @@ static bool restoreProtoTmd(const char* path)
 bool uninstallAstronaut(const consoleInfo& info, bool removeHNAABackup)
 {
 	// TODO: handle retailLauncherTmdPresentAndToBePatched = false on retail consoles
-	if (info.isDebugRegion) {
+	if (!info.isDebugRegion) {
 		if(!toggleFileReadOnly(info.launcherTmdPath.data(), false))
 		{
 			messageBox(std::format("\x1B[31mError:\x1B[33m Failed to make {} writable\n", info.launcherTmdPath).data());

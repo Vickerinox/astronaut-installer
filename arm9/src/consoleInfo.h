@@ -35,7 +35,7 @@ struct consoleInfo {
 	Sha1Digest recoveryTmdDataSha;
 	NocashFooter nocashFooter;
 	bool isStockTmd() const {
-		if(isDebugConsole || isDebugRegion) {
+		if(isDebugRegion) { 
 			return !hasModdedHNAAtmd;
 		}
 		return tmdGood;
