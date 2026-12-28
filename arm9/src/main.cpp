@@ -75,7 +75,6 @@ enum {
 	MAIN_MENU_EXIT,
 	MAIN_MENU_SAFE_UNINSTALL_NO_BACKUP,
 	MAIN_MENU_WRITE_NOCASH_FOOTER_ONLY,
-	
 };
 
 u16* batteries[20];
@@ -598,8 +597,7 @@ void retrieveInstalledLauncherInfo(consoleInfo& info) {
 }
 
 void uninstall(consoleInfo& info, bool noBackup) {
-	if(noBackup) annoyer("Uninstalling Astronaut without a backup is potentially unsafe.");
-	else if(info.isDebugConsole || info.isDebugRegion) annoyer("Uninstalling Astronaut on a non-retail console is potentially unsafe.");
+
 	if(info.isStockTmd())
 	{
 		return;
@@ -609,6 +607,10 @@ void uninstall(consoleInfo& info, bool noBackup) {
 	{
 		return;
 	}
+	
+	if(noBackup) annoyer("Uninstalling Astronaut without a backup is potentially unsafe.\n");
+	else if(info.isDebugConsole || info.isDebugRegion) annoyer("Uninstalling Astronaut on a\nnon-retail console is potentially unsafe.\n");
+	
 	printf("Uninstalling");
 	if(!writeNocashFooter(info))
 	{

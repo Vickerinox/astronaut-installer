@@ -68,7 +68,6 @@ void annoyer(const char* msg) {
 	printf(msg);
 	printf("Press this button combo to continue:\n");
 
-	
 
 	int buttons[] = {KEY_A, KEY_B, KEY_X, KEY_Y, KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN};
 	char* button_names[] = {"A", "B", "X", "Y", "LEFT", "RIGHT", "UP", "DOWN"};
